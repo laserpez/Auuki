@@ -615,6 +615,32 @@ class Weight extends Model {
     }
 }
 
+class IntervalsLocks extends Model {
+    postInit(args = {}) {
+        const storageModel = {
+            key: this.prop,
+            fallback: this.defaultValue(),
+            parse: (str) => {
+                try {
+                    const value = JSON.parse(str);
+                    return (value !== null && typeof value === 'object') ? value : this.defaultValue();
+                } catch(e) {
+                    return this.defaultValue();
+                }
+            },
+            encode: JSON.stringify,
+        };
+        this.storage = args.storage(storageModel);
+    }
+    defaultValue() { return {ftp: false, weight: false, hrMax: false, hrMin: false}; }
+    defaultIsValid(value) {
+        return value !== null && typeof value === 'object';
+    }
+    isLocked(param) {
+        return this.state?.[param] === true;
+    }
+}
+
 class Theme extends Model {
     postInit(args = {}) {
         const self = this;
@@ -1201,16 +1227,17 @@ class Planned {
         if(service === 'intervals') {
             const response = await api.intervals.getAthlete();
             console.log(response);
-            if(response.weight > 0) {
+            const locked = (param) => intervalsLocks.isLocked(param);
+            if(response.weight > 0 && !locked('weight')) {
                 xf.dispatch('ui:weight-set', response.weight);
             }
-            if(response.ftp > 0) {
+            if(response.ftp > 0 && !locked('ftp')) {
                 xf.dispatch('ui:ftp-set', response.ftp);
             }
-            if(response.hrMax > 0) {
+            if(response.hrMax > 0 && !locked('hrMax')) {
                 xf.dispatch('ui:hrMax-set', response.hrMax);
             }
-            if(response.hrMin > 0) {
+            if(response.hrMin > 0 && !locked('hrMin')) {
                 xf.dispatch('ui:hrMin-set', response.hrMin);
             }
             if(exists(response.hrZones)) {
@@ -1986,6 +2013,7 @@ const hrMin = new HRMin({prop: 'hrMin', storage: LocalStorageItem});
 const hrMax = new HRMax({prop: 'hrMax', storage: LocalStorageItem});
 const hrZones = new HRZones({prop: 'hrZones', storage: LocalStorageItem});
 const powerZones = new PowerZones({prop: 'powerZones', storage: LocalStorageItem});
+const intervalsLocks = new IntervalsLocks({prop: 'intervalsLocks', storage: LocalStorageItem});
 const theme = new Theme({prop: 'theme', storage: LocalStorageItem});
 const dockMode = new DockMode({prop: 'dockMode', storage: LocalStorageItem});
 const volume = new Volume({prop: 'volume', storage: LocalStorageItem});
@@ -2036,6 +2064,7 @@ let models = {
     powerTarget,
     powerTargetStep,
     ergLead,
+    intervalsLocks,
     rollingAvgSize,
     heartRate60s,
     hrMaxPct60s,

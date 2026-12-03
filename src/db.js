@@ -56,6 +56,7 @@ let db = {
     powerTarget: models.powerTarget.default,
     powerTargetStep: models.powerTargetStep.default,
     ergLead: models.ergLead.default,
+    intervalsLocks: models.intervalsLocks.default,
     rollingAvgSize: models.rollingAvgSize.default,
     bias: 100,
     resistanceTarget: models.resistanceTarget.default,
@@ -369,6 +370,11 @@ xf.reg('ui:ftp-set', (ftp, db) => {
     db.ftp = models.ftp.set(ftp);
     models.ftp.backup(db.ftp);
 });
+xf.reg('ui:intervalsLock-toggle', (param, db) => {
+    const locks = {...db.intervalsLocks, [param]: !db.intervalsLocks[param]};
+    db.intervalsLocks = models.intervalsLocks.set(locks);
+    models.intervalsLocks.backup(db.intervalsLocks);
+});
 xf.reg('ui:weight-set', (weight, db) => {
     db.weight = models.weight.set(weight);
     models.weight.backup(db.weight);
@@ -522,6 +528,7 @@ xf.reg('app:start', async function(_, db) {
     db.rollingAvgSize = models.rollingAvgSize.set(models.rollingAvgSize.restore());
     models.heartRate60s.setSize(db.rollingAvgSize);
     models.hrMaxPct60s.setSize(db.rollingAvgSize);
+    db.intervalsLocks = models.intervalsLocks.set(models.intervalsLocks.restore());
     db.weight = models.weight.set(models.weight.restore());
     db.hrMin = models.hrMin.set(models.hrMin.restore());
     db.hrMax = models.hrMax.set(models.hrMax.restore());

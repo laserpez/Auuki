@@ -163,6 +163,31 @@ class ModeLockToggle extends HTMLElement {
 
 customElements.define('mode-lock-toggle', ModeLockToggle);
 
+class IntervalsLockToggle extends HTMLElement {
+    connectedCallback() {
+        this.abortController = new AbortController();
+        const signal = { signal: this.abortController.signal };
+        this.param = this.getAttribute('param');
+        this.$use = this.querySelector('use');
+
+        this.addEventListener('pointerup', this.onPointerup.bind(this), signal);
+        xf.sub('db:intervalsLocks', this.onUpdate.bind(this), signal);
+    }
+    disconnectedCallback() {
+        this.abortController.abort();
+    }
+    onUpdate(locks) {
+        const isLocked = locks?.[this.param] === true;
+        this.$use.setAttribute('href', isLocked ? '#icon--lock--close' : '#icon--lock--open');
+        this.setAttribute('title', isLocked ? 'Locked: not updated from Intervals.icu' : 'Unlocked: updated from Intervals.icu');
+    }
+    onPointerup() {
+        xf.dispatch('ui:intervalsLock-toggle', this.param);
+    }
+}
+
+customElements.define('intervals-lock-toggle', IntervalsLockToggle);
+
 
 class TimerTime extends DataView {
     getDefaults() {

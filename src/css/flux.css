@@ -1980,6 +1980,19 @@ navigation-action {
     border: 1px solid var(--border-color);
 }
 
+.settings-tile {
+    position: relative;
+}
+
+.settings-tile--lock {
+    position: absolute;
+    bottom: 12%;
+    left: 50%;
+    transform: translateX(-50%);
+    line-height: 0;
+    cursor: pointer;
+}
+
 .settings-tile--label {
     display: block;
     font-size: var(--font-size--label);
