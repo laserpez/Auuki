@@ -9,6 +9,7 @@ function Keyboard() {
     const isKeyR     = (code) => code === 'KeyR';
     const isKeyS     = (code) => code === 'KeyS';
     const isKeyL     = (code) => code === 'KeyL';
+    const isKeyB     = (code) => code === 'KeyB';
     const isKeySpace = (code) => code === 'Space';
 
     window.addEventListener('keydown', onKeydown.bind(this));
@@ -56,6 +57,9 @@ function Keyboard() {
         }
         if(isKeyL(code)) {
             xf.dispatch('key:l');
+        }
+        if(isKeyB(code)) {
+            xf.dispatch('key:b');
         }
         if(isKeySpace(code)) {
             e.preventDefault();
@@ -126,6 +130,9 @@ function KeyboardControls() {
     });
     xf.sub('key:l', e => {
         xf.dispatch('ui:watchLap');
+    });
+    xf.sub('key:b', e => {
+        xf.dispatch('ui:watchBack');
     });
 }
 

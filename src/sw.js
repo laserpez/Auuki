@@ -1,4 +1,4 @@
-const cacheName = 'Flux-v075';
+const cacheName = 'Flux-v076';
 const resources = [
     './',
     'index.html',
