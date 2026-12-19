@@ -308,7 +308,7 @@ class RollingAvgSize extends Model {
             fallback: this.defaultValue(),
             parse: parseInt,
         };
-        this.min = 30;
+        this.min = 15;
         this.max = 300;
         this.storage = args.storage(storageModel);
     }
