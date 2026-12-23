@@ -856,6 +856,44 @@ z-stack-item.active {
     display: block;
 }
 
+.z-stack--menu {
+    width: 20rem;
+    max-width: 90%;
+
+    color: var(--foreground-color);
+    background-color: var(--background-color-2);
+    border: 1px solid var(--border-color);
+}
+
+.z-stack--menu::backdrop {
+    background-color: rgba(0,0,0, 0.5);
+}
+
+.z-stack--menu--item {
+    display: block;
+    width: 100%;
+    padding: 1em;
+
+    font-family: inherit;
+    font-size: 1.4rem;
+    text-align: left;
+
+    color: var(--foreground-color);
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.z-stack--menu--item:hover,
+.z-stack--menu--item:focus-visible {
+    background-color: var(--border-color);
+}
+
+.z-stack--menu--item.active {
+    font-weight: bold;
+    box-shadow: inset 4px 0 0 var(--zone-blue);
+}
+
 /* END Data Tiles */
 
 /* Graphs */

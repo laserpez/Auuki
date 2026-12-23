@@ -862,6 +862,12 @@ class CompanionGroup extends DataView {
 
 customElements.define('companion-group', CompanionGroup);
 
+// Usage:
+// <z-stack data-key="heartRateZStack" data-menu>...</z-stack>
+//
+// By default a tap cycles to the next item, with data-menu it opens
+// a dialog listing the headings of all the items
+//
 class ZStack extends HTMLElement {
     constructor() {
         super();
@@ -877,9 +883,13 @@ class ZStack extends HTMLElement {
         this.key = this.dataset.key;
         this.persistance = exists(this.key) ? true : false;
         this.hasSwitchSub = exists(this.dataset.sub);
+        this.hasMenu = exists(this.dataset.menu);
 
         if(this.hasSwitchSub) {
             xf.sub(this.$sub, this.onSwitch.bind(this), this.signal);
+        } else if(this.hasMenu) {
+            this.createMenu();
+            this.addEventListener(`click`, this.onMenuOpen.bind(this), this.signal);
         } else {
             this.addEventListener(`pointerup`, this.onSwitch.bind(this), this.signal);
         }
@@ -890,6 +900,40 @@ class ZStack extends HTMLElement {
     }
     disconnectedCallback() {
         this.abortController.abort();
+        if(this.hasMenu) this.$menu?.remove();
+    }
+    createMenu() {
+        this.$menu = document.createElement('dialog');
+        this.$menu.classList.add('z-stack--menu');
+        this.$menu.addEventListener(`click`, this.onMenuClick.bind(this), this.signal);
+        // keep the global shortcuts (space, arrows, ...) from firing while choosing
+        this.$menu.addEventListener(`keydown`, e => e.stopPropagation(), this.signal);
+        this.append(this.$menu);
+    }
+    onMenuOpen() {
+        const $options = Array.from(this.$items).map(($item, i) => {
+            const $option = document.createElement('button');
+            $option.type = 'button';
+            $option.classList.add('z-stack--menu--item');
+            $option.classList.toggle('active', equals(i, this.activeIndex));
+            $option.dataset.index = i;
+            $option.textContent = $item.querySelector('h2').textContent;
+            return $option;
+        });
+        this.$menu.replaceChildren(...$options);
+        this.$menu.showModal();
+        $options[this.activeIndex]?.focus();
+    }
+    onMenuClick(e) {
+        e.stopPropagation();
+        const $option = e.target.closest('.z-stack--menu--item');
+
+        if(exists($option)) {
+            this.activeIndex = parseInt($option.dataset.index);
+            this.onActiveChange();
+        }
+        // the options fill the dialog, any other target is the backdrop
+        this.$menu.close();
     }
     onSources(value) {
         const index = parseInt(value[this.key] ?? this.activeIndex);
@@ -900,6 +944,9 @@ class ZStack extends HTMLElement {
     }
     onSwitch() {
         this.incrementActive();
+        this.onActiveChange();
+    }
+    onActiveChange() {
         this.render();
 
         if(this.persistance) {
