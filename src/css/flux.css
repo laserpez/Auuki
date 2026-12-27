@@ -984,6 +984,26 @@ div.graph--bar-group {
     z-index: 1;
 }
 
+.workout--heading {
+    display: flex;
+    justify-content: center;
+    gap: 0.6em;
+}
+
+#current-workout-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#current-workout-repetition {
+    flex: none;
+}
+
+#current-workout-repetition:empty {
+    display: none;
+}
+
 .elevation--value {
     position: absolute;
     top: 0.4em;

@@ -341,7 +341,10 @@
                         </div>
 
                         <div id="graph-workout" class="graph">
-                            <workout-name id="current-workout-name" class="graph--heading"></workout-name>
+                            <div class="graph--heading workout--heading">
+                                <workout-name id="current-workout-name"></workout-name>
+                                <workout-repetition id="current-workout-repetition"></workout-repetition>
+                            </div>
                             <workout-graph class="workout--graph-cont" prop="workout" metric="ftp"></workout-graph>
                         </div>
 

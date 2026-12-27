@@ -2,6 +2,7 @@ import { xf, exists, existance, validate, equals, isNumber, last, empty, avg, to
 import { formatTime } from '../utils.js';
 import { models } from '../models/models.js';
 import { DialogMsg } from '../models/enums.js';
+import { toRepetitions } from '../workouts/repetitions.js';
 
 
 //
@@ -790,6 +791,42 @@ class WorkoutName extends DataView {
 }
 
 customElements.define('workout-name', WorkoutName);
+
+
+// current and total repetition, '[2/4]', empty outside of a repeated block
+class WorkoutRepetition extends DataView {
+    postInit() {
+        this.repetitions   = [];
+        this.intervalIndex = 0;
+        this.workoutStatus = '';
+    }
+    subs() {
+        xf.sub('db:workout',       this.onWorkout.bind(this), this.signal);
+        xf.sub('db:intervalIndex', this.onIntervalIndex.bind(this), this.signal);
+        xf.sub('db:workoutStatus', this.onWorkoutStatus.bind(this), this.signal);
+    }
+    onWorkout(workout) {
+        this.repetitions = toRepetitions(workout.intervals ?? []);
+        this.onUpdate();
+    }
+    onIntervalIndex(index) {
+        this.intervalIndex = index;
+        this.onUpdate();
+    }
+    onWorkoutStatus(status) {
+        this.workoutStatus = status;
+        this.onUpdate();
+    }
+    getValue() {
+        const repetition = this.repetitions[this.intervalIndex];
+
+        if(!equals(this.workoutStatus, 'started') || !exists(repetition)) return '';
+
+        return `[${repetition.index + 1}/${repetition.count}]`;
+    }
+}
+
+customElements.define('workout-repetition', WorkoutRepetition);
 
 
 class PowerTarget extends DataView {
