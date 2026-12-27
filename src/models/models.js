@@ -970,21 +970,21 @@ class Workout extends Model {
             return { duration: dur, steps: [s] };
         }
 
-        for(const step of steps) {
-            if(step.reps && step.reps > 1 && step.steps) {
-                for(let r = 0; r < step.reps; r++) {
-                    for(const sub of step.steps) {
-                        const interval = buildStep(sub);
-                        totalDuration += interval.duration;
-                        intervals.push(interval);
-                    }
+        function addStep(step) {
+            if(exists(step.steps)) {
+                // a block repeated once comes without reps
+                const reps = Math.max(1, step.reps ?? 1);
+                for(let r = 0; r < reps; r++) {
+                    step.steps.forEach(addStep);
                 }
-            } else {
-                const interval = buildStep(step);
-                totalDuration += interval.duration;
-                intervals.push(interval);
+                return;
             }
+            const interval = buildStep(step);
+            totalDuration += interval.duration;
+            intervals.push(interval);
         }
+
+        steps.forEach(addStep);
         return {
             meta: {
                 name: event.name ?? '',
