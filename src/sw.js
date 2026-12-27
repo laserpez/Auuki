@@ -143,6 +143,7 @@ const resources = [
     'views/workout-graph.js',
     'views/workout-list.js',
 
+    'workouts/repetitions.js',
     'workouts/workouts.js',
     'workouts/zwo.js',
 
