@@ -970,21 +970,27 @@ class Workout extends Model {
             return { duration: dur, steps: [s] };
         }
 
-        function addStep(step) {
+        // repetition: the innermost block that is repeated or has a text
+        function addStep(step, repetition) {
             if(exists(step.steps)) {
                 // a block repeated once comes without reps
                 const reps = Math.max(1, step.reps ?? 1);
+                // the text ends with the repeat count, 'Block 1 4x'
+                const text = (step.text ?? '').trim().replace(/(^|\s+)\d+x$/i, '');
+                const isLabeled = reps > 1 || !empty(text);
                 for(let r = 0; r < reps; r++) {
-                    step.steps.forEach(addStep);
+                    const current = isLabeled ? {index: r, count: reps, text} : repetition;
+                    step.steps.forEach((s) => addStep(s, current));
                 }
                 return;
             }
             const interval = buildStep(step);
+            if(exists(repetition)) interval.repetition = repetition;
             totalDuration += interval.duration;
             intervals.push(interval);
         }
 
-        steps.forEach(addStep);
+        steps.forEach((step) => addStep(step));
         return {
             meta: {
                 name: event.name ?? '',

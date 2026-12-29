@@ -998,6 +998,9 @@ div.graph--bar-group {
 
 #current-workout-repetition {
     flex: none;
+    max-width: 60%;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 #current-workout-repetition:empty {

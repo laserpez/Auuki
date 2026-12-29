@@ -793,7 +793,8 @@ class WorkoutName extends DataView {
 customElements.define('workout-name', WorkoutName);
 
 
-// current and total repetition, '[2/4]', empty outside of a repeated block
+// current and total repetition with the text of the block if there is one,
+// '[2/4]' or '[2/4 · Block 1]', empty outside of a repeated block
 class WorkoutRepetition extends DataView {
     postInit() {
         this.repetitions   = [];
@@ -822,7 +823,10 @@ class WorkoutRepetition extends DataView {
 
         if(!equals(this.workoutStatus, 'started') || !exists(repetition)) return '';
 
-        return `[${repetition.index + 1}/${repetition.count}]`;
+        const progress = `${repetition.index + 1}/${repetition.count}`;
+        const text     = repetition.text ?? '';
+
+        return empty(text) ? `[${progress}]` : `[${progress} · ${text}]`;
     }
 }
 

@@ -2,8 +2,9 @@ import { equals, exists } from '../functions.js';
 
 // Finds the repeated blocks in a flat list of intervals.
 //
-// The repeat count of the source file can't be used: Intervals.icu exports
-// the repeats in its .zwo files already unrolled to a list of SteadyState.
+// The planned workouts of Intervals.icu declare their repeats, and those are
+// used as they are. The .zwo files come with the repeats already unrolled to a
+// list of SteadyState, so there they have to be detected.
 
 function stepIntensity(step) {
     return step.power || step.slope || 0;
@@ -20,8 +21,13 @@ function signature(interval) {
     return JSON.stringify([interval.duration, steps]);
 }
 
-// intervals: [Interval], -> [{index: Int, count: Int} | undefined]
+// intervals: [Interval], -> [{index: Int, count: Int, text: String?} | undefined]
 function toRepetitions(intervals) {
+    const declared = intervals.map((interval) => interval.repetition);
+    return declared.some(exists) ? declared : detectRepetitions(intervals);
+}
+
+function detectRepetitions(intervals) {
     const signatures  = intervals.map(signature);
     const intensities = intervals.map(intensity);
     const length      = intervals.length;
