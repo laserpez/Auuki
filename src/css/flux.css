@@ -987,10 +987,12 @@ div.graph--bar-group {
 .workout--heading {
     display: flex;
     justify-content: center;
+    align-items: baseline;
     gap: 0.6em;
 }
 
 #current-workout-name {
+    font-size: 1.3em;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
