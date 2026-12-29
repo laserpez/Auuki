@@ -2765,6 +2765,7 @@ workout-graph-svg {
 }
 
 activity-item {
+    display: block;
     position: relative;
 
 
