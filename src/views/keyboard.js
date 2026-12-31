@@ -8,9 +8,9 @@ function Keyboard() {
     const isKeyE     = (code) => code === 'KeyE';
     const isKeyR     = (code) => code === 'KeyR';
     const isKeyS     = (code) => code === 'KeyS';
-    const isKeyG     = (code) => code === 'KeyG';
     const isKeyL     = (code) => code === 'KeyL';
     const isKeyB     = (code) => code === 'KeyB';
+    const isKeyP     = (code) => code === 'KeyP';
     const isKeySpace = (code) => code === 'Space';
 
     window.addEventListener('keydown', onKeydown.bind(this));
@@ -47,12 +47,8 @@ function Keyboard() {
             e.preventDefault();
             xf.dispatch('key:down');
         }
-        // it's a toggle: ignore a held key and Cmd+S
-        if(isKeyS(code) && !e.repeat && !e.metaKey) {
+        if(isKeyS(code)) {
             xf.dispatch('key:s');
-        }
-        if(isKeyG(code)) {
-            xf.dispatch('key:g');
         }
         if(isKeyR(code)) {
             xf.dispatch('key:r');
@@ -65,6 +61,10 @@ function Keyboard() {
         }
         if(isKeyB(code)) {
             xf.dispatch('key:b');
+        }
+        // it's a toggle: ignore a held key and Cmd+P
+        if(isKeyP(code) && !e.repeat && !e.metaKey) {
+            xf.dispatch('key:p');
         }
         if(isKeySpace(code)) {
             e.preventDefault();
@@ -120,7 +120,7 @@ function KeyboardControls() {
     xf.sub('key:r', e => {
         xf.dispatch('ui:mode-set', ControlMode.resistance);
     });
-    xf.sub('key:g', e => {
+    xf.sub('key:s', e => {
         xf.dispatch('ui:mode-set', ControlMode.sim);
     });
 
@@ -133,7 +133,7 @@ function KeyboardControls() {
             xf.dispatch('ui:watchPause');
         }
     });
-    xf.sub('key:s', e => {
+    xf.sub('key:p', e => {
         xf.dispatch('ui:workoutSuspend');
     });
     xf.sub('key:l', e => {
