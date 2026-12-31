@@ -110,6 +110,8 @@ let db = {
     stepDuration: 0,
     watchStatus: TimerStatus.stopped,
     workoutStatus: TimerStatus.stopped,
+    workoutSuspended: false,
+    suspendedTime: 0,
 
     // Course
     courseIndex: 0,

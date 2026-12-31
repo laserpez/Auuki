@@ -26,6 +26,8 @@ class Watch {
 
         this.state            = 'stopped';
         this.stateWorkout     = 'stopped';
+        this.suspended        = false;
+        this.suspendedTime    = 0;
 
         // Distance
         this.intervalType      = 'duration';
@@ -58,6 +60,8 @@ class Watch {
         xf.sub('db:intervalIndex',   index => { self.intervalIndex = index; });
         xf.sub('db:stepIndex',       index => { self.stepIndex     = index; });
         xf.sub('db:watchStatus',     state => { self.state         = state; });
+        xf.sub('db:workoutSuspended', suspended => { self.suspended = suspended; });
+        xf.sub('db:suspendedTime',    time => { self.suspendedTime = time; });
         xf.sub('db:workoutStatus',   state => {
             self.stateWorkout = state;
 
@@ -96,6 +100,7 @@ class Watch {
         xf.sub('workout:restore', e => { self.restoreWorkout(); });
         xf.sub('ui:watchPause',   e => { self.pause();          });
         xf.sub('ui:watchResume',  e => { self.resume();         });
+        xf.sub('ui:workoutSuspend', e => { self.toggleSuspend(); });
         xf.sub('ui:watchLap',     e => { self.lap();            });
         xf.sub('ui:watchBack',    e => { self.back();           });
         xf.sub('ui:watchStop',    e => {
@@ -110,6 +115,7 @@ class Watch {
     isStopped()        { return this.state        === 'stopped'; };
     isWorkoutStarted() { return this.stateWorkout === 'started'; };
     isWorkoutDone()    { return this.stateWorkout === 'done'; };
+    isSuspended()      { return this.suspended; };
     isIntervalType(type) {
         return equals(this.intervalType, type);
     }
@@ -122,7 +128,8 @@ class Watch {
     }
     onPower1s(power) {
         if(this.autoPause) {
-            if(power === 0 && this.isStarted()) {
+            // suspend keeps recording, even when the rider stops pedaling
+            if(power === 0 && this.isStarted() && !this.isSuspended()) {
                 this.autoPauseCounter += 1;
             } else {
                 this.autoPauseCounter = 0;
@@ -254,6 +261,13 @@ class Watch {
             type: EventType.stop,
         });
     }
+    // Holds the workout at the current position, the timer and the recording
+    // go on. A full pause ends the suspension (see the watch:paused reg).
+    toggleSuspend() {
+        if(!this.isStarted() || !this.isWorkoutStarted()) return;
+
+        xf.dispatch(this.isSuspended() ? 'workout:resumed' : 'workout:suspended');
+    }
     stop() {
         const self = this;
         if(self.isStarted() || self.isPaused()) {
@@ -288,6 +302,12 @@ class Watch {
         let elapsed  = self.elapsed + 1;
         let lapTime  = self.lapTime;
         let stepTime = self.stepTime;
+
+        if(self.isSuspended()) {
+            xf.dispatch('watch:suspendedTime', self.suspendedTime + 1);
+            xf.dispatch('watch:elapsed', elapsed);
+            return;
+        }
 
         if(self.isWorkoutStarted() && !equals(self.stepTime, 0)) {
             lapTime  -= 1;
@@ -532,15 +552,27 @@ xf.reg('watch:stepIndex',     (index, db) => {
     }
 });
 xf.reg('workout:started', (x, db) => { db.workoutStatus = 'started'; db.bias = 100; });
-xf.reg('workout:stopped', (x, db) => db.workoutStatus = 'stopped');
-xf.reg('workout:done',    (x, db) => db.workoutStatus = 'done');
+xf.reg('workout:stopped', (x, db) => {
+    db.workoutStatus    = 'stopped';
+    db.workoutSuspended = false;
+});
+xf.reg('workout:done',    (x, db) => {
+    db.workoutStatus    = 'done';
+    db.workoutSuspended = false;
+});
+xf.reg('workout:suspended',   (x, db) => db.workoutSuspended = true);
+xf.reg('workout:resumed',     (x, db) => db.workoutSuspended = false);
+xf.reg('watch:suspendedTime', (time, db) => db.suspendedTime = time);
 xf.reg('watch:started',   (x, db) => {
     db.watchStatus = 'started';
     if(db.lapStartTime === false) {
         db.lapStartTime = Date.now(); // if first lap
     }
 });
-xf.reg('watch:paused',  (x, db) => db.watchStatus = 'paused');
+xf.reg('watch:paused',  (x, db) => {
+    db.watchStatus      = 'paused';
+    db.workoutSuspended = false;
+});
 xf.reg('watch:stopped', (x, db) => db.watchStatus = 'stopped');
 
 xf.reg('watch:elapsed', models.session.elapsed);

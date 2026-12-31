@@ -670,6 +670,12 @@ const page = `
                             </svg>
                         </div>
 
+                        <div id="watch-suspend" class="control--btn" title="Suspend workout, keep recording">
+                            <svg class="control--btn--icon" width="24" height="24">
+                                <use href="#icon--suspend-btn" />
+                            </svg>
+                        </div>
+
                         <div id="watch-back" class="control--btn">
                             <svg class="control--btn--icon" xmlns="http://www.w3.org/2000/svg"
                                     height="24" viewBox="0 0 24 24" width="24">

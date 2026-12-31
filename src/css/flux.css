@@ -1362,9 +1362,20 @@ auto-start-counter {
     cursor: pointer;
 }
 
-#watch-pause, #watch-lap, #watch-stop, #activity-save {
+#watch-pause, #watch-suspend, #watch-lap, #watch-stop, #activity-save {
     display: none;
 
+}
+
+#watch-suspend.active .control--btn--icon {
+    fill: var(--zone-yellow);
+}
+
+/* four buttons have to fit in half of a phone screen */
+@media only screen and (max-width: 430px) {
+    .watch .control--btn {
+        margin: 0px 0.6em;
+    }
 }
 /* END Watch */
 

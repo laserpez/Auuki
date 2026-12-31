@@ -39,19 +39,23 @@ function Sound(args) {
             interval();
         }, signal);
 
-        xf.sub('watch:paused', _ => {
-            if(exists(oscillator)) {
-                audioContext.suspend();
-            }
-        }, signal);
+        xf.sub('watch:paused',      suspendAudio, signal);
+        xf.sub('workout:suspended', suspendAudio, signal);
+        xf.sub('watch:started',     resumeAudio, signal);
+        xf.sub('workout:resumed',   resumeAudio, signal);
+    }
 
-        xf.sub('watch:started', _ => {
-            if(exists(audioContext) && exists(oscillator)) {
-                if(equals(audioContext.state, 'suspended')) {
-                    audioContext.resume();
-                }
-            }
-        }, signal);
+    function suspendAudio() {
+        if(exists(oscillator)) {
+            audioContext.suspend();
+        }
+    }
+
+    function resumeAudio() {
+        if(exists(audioContext) && exists(oscillator)) {
+            // a suspend() still in progress leaves the state at 'running'
+            audioContext.resume();
+        }
     }
 
     function stop() {

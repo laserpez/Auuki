@@ -262,16 +262,21 @@ class WorkoutTimeRemaining extends DataView {
     config() {
         this.format = existance(this.getAttribute('format'), this.getDefaults().format);
         this.duration = 0;
+        this.suspendedTime = 0;
     }
     subs() {
         xf.sub('watch:elapsed', this.onUpdate.bind(this), this.signal);
+        xf.sub('db:suspendedTime', this.onSuspendedTime.bind(this), this.signal);
         xf.sub('db:workout', this.onWorkout.bind(this), this.signal);
     }
     onWorkout(workout) {
         this.duration = workout?.meta?.duration ?? 0;
     }
+    onSuspendedTime(time) {
+        this.suspendedTime = time;
+    }
     transform(state) {
-        const remaining = Math.max(0, this.duration - this.state);
+        const remaining = Math.max(0, this.duration - (this.state - this.suspendedTime));
         return formatTime({value: remaining, format: this.format, unit: 'seconds'});
     }
 }

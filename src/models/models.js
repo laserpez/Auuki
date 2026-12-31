@@ -1296,6 +1296,7 @@ function Session(args = {}) {
             lapStartTime: db.lapStartTime,
             watchStatus: db.watchStatus,
             workoutStatus: db.workoutStatus,
+            suspendedTime: db.suspendedTime,
 
             // Course
             courseIndex: db.courseIndex,
@@ -1359,6 +1360,7 @@ function Session(args = {}) {
         db.rrInterval = [];
 
         db.elapsed = 0;
+        db.suspendedTime = 0;
         db.lapTime = 0;
         db.stepTime = 0;
         db.intervalIndex = 0;

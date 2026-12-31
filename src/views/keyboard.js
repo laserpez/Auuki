@@ -8,6 +8,7 @@ function Keyboard() {
     const isKeyE     = (code) => code === 'KeyE';
     const isKeyR     = (code) => code === 'KeyR';
     const isKeyS     = (code) => code === 'KeyS';
+    const isKeyG     = (code) => code === 'KeyG';
     const isKeyL     = (code) => code === 'KeyL';
     const isKeyB     = (code) => code === 'KeyB';
     const isKeySpace = (code) => code === 'Space';
@@ -46,8 +47,12 @@ function Keyboard() {
             e.preventDefault();
             xf.dispatch('key:down');
         }
-        if(isKeyS(code)) {
+        // it's a toggle: ignore a held key and Cmd+S
+        if(isKeyS(code) && !e.repeat && !e.metaKey) {
             xf.dispatch('key:s');
+        }
+        if(isKeyG(code)) {
+            xf.dispatch('key:g');
         }
         if(isKeyR(code)) {
             xf.dispatch('key:r');
@@ -115,7 +120,7 @@ function KeyboardControls() {
     xf.sub('key:r', e => {
         xf.dispatch('ui:mode-set', ControlMode.resistance);
     });
-    xf.sub('key:s', e => {
+    xf.sub('key:g', e => {
         xf.dispatch('ui:mode-set', ControlMode.sim);
     });
 
@@ -127,6 +132,9 @@ function KeyboardControls() {
         } else {
             xf.dispatch('ui:watchPause');
         }
+    });
+    xf.sub('key:s', e => {
+        xf.dispatch('ui:workoutSuspend');
     });
     xf.sub('key:l', e => {
         xf.dispatch('ui:watchLap');
